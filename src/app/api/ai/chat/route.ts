@@ -8,6 +8,8 @@ import {
   OFF_TOPIC_REPLY,
 } from "@/lib/ai/guardrails";
 
+export const maxDuration = 30;
+
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL = "openai/gpt-oss-20b";
 
@@ -20,7 +22,13 @@ async function callGroq(
   apiKey: string,
   model: string,
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
-  options?: { temperature?: number; max_tokens?: number; jsonMode?: boolean; maxRetries?: number }
+  options?: {
+    temperature?: number;
+    max_completion_tokens?: number;
+    jsonMode?: boolean;
+    maxRetries?: number;
+    reasoningEffort?: "low" | "medium" | "high";
+  }
 ) {
   const maxRetries = options?.maxRetries ?? 2;
   let lastError: Error | null = null;
@@ -37,7 +45,8 @@ async function callGroq(
           model,
           messages,
           temperature: options?.temperature ?? 0.2,
-          max_tokens: options?.max_tokens ?? 1200,
+          max_completion_tokens: options?.max_completion_tokens ?? 2048,
+          reasoning_effort: options?.reasoningEffort ?? "low",
           ...(options?.jsonMode ? { response_format: { type: "json_object" } } : {}),
         }),
       });
@@ -53,7 +62,11 @@ async function callGroq(
       }
 
       const data = await res.json();
-      return data.choices?.[0]?.message?.content || "";
+      const content = (data.choices?.[0]?.message?.content || "").trim();
+      if (!content) {
+        throw new Error("Empty response content from model");
+      }
+      return content;
     } catch (err: any) {
       lastError = err instanceof Error ? err : new Error(String(err));
       if (err?.noRetry) break;
@@ -103,7 +116,13 @@ Return ONLY valid JSON:
             : userMessage,
         },
       ],
-      { temperature: 0.1, max_tokens: 300, jsonMode: true, maxRetries: 2 }
+      {
+        temperature: 0.1,
+        max_completion_tokens: 600,
+        jsonMode: true,
+        maxRetries: 2,
+        reasoningEffort: "low",
+      }
     );
     const parsed = JSON.parse(raw);
     return {
@@ -218,8 +237,9 @@ ${bundle.contextText}`;
 
     const rawAnswer = await callGroq(apiKey, GROQ_MODEL, llmMessages, {
       temperature: 0.2,
-      max_tokens: 1000,
+      max_completion_tokens: 2048,
       maxRetries: 2,
+      reasoningEffort: "low",
     });
 
     // Guardrail 3: Output sanitization
