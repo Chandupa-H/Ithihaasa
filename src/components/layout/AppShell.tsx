@@ -23,12 +23,15 @@ const MOBILE_LINKS = [
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
-  const { isAIPanelOpen } = useUIStore();
+  const { isAIPanelOpen, aiPanelWidth } = useUIStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isTimelineHome = pathname === "/";
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900">
+    <div
+      className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900"
+      style={{ "--ai-panel-width": `${aiPanelWidth}px` } as React.CSSProperties}
+    >
       {/* Desktop Sidebar */}
       <div className="hidden md:flex shrink-0 h-full">
         <Sidebar />
@@ -37,8 +40,8 @@ export function AppShell({ children }: AppShellProps) {
       {/* Main Content Area */}
       <div
         className={cn(
-          "flex flex-col flex-1 h-full min-w-0 overflow-hidden transition-all duration-300",
-          isAIPanelOpen ? "lg:mr-96" : "mr-0"
+          "flex flex-col flex-1 h-full min-w-0 overflow-hidden",
+          isAIPanelOpen ? "lg:mr-[var(--ai-panel-width)]" : "mr-0"
         )}
       >
         {/* Mobile-only compact bar */}

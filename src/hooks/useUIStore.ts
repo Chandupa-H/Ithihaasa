@@ -27,6 +27,8 @@ interface UIState {
   isAIPanelOpen: boolean;
   toggleAIPanel: () => void;
   setAIPanelOpen: (open: boolean) => void;
+  aiPanelWidth: number;
+  setAIPanelWidth: (width: number) => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -47,4 +49,6 @@ export const useUIStore = create<UIState>((set) => ({
   isAIPanelOpen: false,
   toggleAIPanel: () => set((state) => ({ isAIPanelOpen: !state.isAIPanelOpen })),
   setAIPanelOpen: (open: boolean) => set({ isAIPanelOpen: open }),
+  aiPanelWidth: 400,
+  setAIPanelWidth: (width: number) => set({ aiPanelWidth: width }),
 }));

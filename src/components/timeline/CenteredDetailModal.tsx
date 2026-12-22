@@ -57,48 +57,48 @@ export function CenteredDetailModal() {
       {/* Centered Modal Card */}
       <div className="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80 shrink-0">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="p-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200/60">
-                {isRuler ? (
-                  <Crown className="w-4 h-4" />
-                ) : type === "inscription" ? (
-                  <Scroll className="w-4 h-4" />
-                ) : (
-                  <Landmark className="w-4 h-4" />
-                )}
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                {isRuler
-                  ? "Sovereign Monarch Chronicle"
-                  : type === "inscription"
-                  ? "Stone Inscription Record"
-                  : "Historical Realm"}
-              </span>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200/60 shrink-0">
+              {isRuler ? (
+                <Crown className="w-4 h-4" />
+              ) : type === "inscription" ? (
+                <Scroll className="w-4 h-4" />
+              ) : (
+                <Landmark className="w-4 h-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-lg font-bold text-slate-900 truncate">
+                  {isRuler
+                    ? ruler?.name
+                    : type === "inscription"
+                    ? `Inscription #${data.inscription_number ?? data.id}`
+                    : data.name}
+                </h2>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 hidden sm:inline shrink-0">
+                  {isRuler
+                    ? "Monarch"
+                    : type === "inscription"
+                    ? "Stone Inscription"
+                    : "Kingdom"}
+                </span>
+              </div>
+              {ruler?.alternative_names && ruler.alternative_names.length > 0 && (
+                <p className="text-[11px] text-slate-500 italic truncate">
+                  {ruler.alternative_names.join(", ")}
+                </p>
+              )}
             </div>
-
-            <h2 className="font-serif text-2xl font-bold text-slate-900">
-              {isRuler
-                ? ruler?.name
-                : type === "inscription"
-                ? `Inscription #${data.inscription_number ?? data.id}`
-                : data.name}
-            </h2>
-
-            {ruler?.alternative_names && ruler.alternative_names.length > 0 && (
-              <p className="text-xs text-slate-500 italic">
-                Alternative names: {ruler.alternative_names.join(", ")}
-              </p>
-            )}
           </div>
 
           <button
             onClick={closeModal}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors shrink-0"
             aria-label="Close popup"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -135,7 +135,7 @@ export function CenteredDetailModal() {
         )}
 
         {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {isRuler && activeTab === "overview" && (
             <>
               {/* Reign & Kingdom Info */}
@@ -264,13 +264,12 @@ export function CenteredDetailModal() {
 
                       {/* Stone Image / Estampage */}
                       {insc.images && insc.images.length > 0 && (
-                        <div className="relative aspect-16/9 w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
-                          <Image
+                        <div className="w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-950 flex items-center justify-center p-2">
+                          <img
                             src={insc.images[0].image_url}
                             alt={`Stone inscription rubbing for ${insc.site}`}
-                            fill
-                            className="object-contain p-2"
-                            unoptimized
+                            className="w-full max-h-64 object-contain"
+                            loading="lazy"
                           />
                         </div>
                       )}
@@ -295,60 +294,68 @@ export function CenteredDetailModal() {
 
           {/* Inscription Direct View (When clicked on the timeline or directly) */}
           {type === "inscription" && (
-            <div className="space-y-4">
-              {/* Prominent Time / Chronological Period Card */}
-              <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-amber-200/80 text-amber-900">
-                    <Clock className="w-4 h-4 text-amber-800" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
-                      Chronological Time & Period
+            <div className="space-y-3.5">
+              {/* Compact Metadata Strip: Time, Site, Script, Code */}
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 font-semibold text-amber-950">
+                  <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>{formatInscriptionPeriod(data.period_text, data.script)}</span>
+                  {data.period_text && (
+                    <span className="text-[10px] font-mono font-normal text-amber-800/80">
+                      ({data.period_text})
                     </span>
-                    <span className="text-sm font-serif font-bold text-slate-900">
-                      {formatInscriptionPeriod(data.period_text, data.script)}
-                    </span>
-                  </div>
-                </div>
+                  )}
+                </span>
 
-                {data.period_text && (
-                  <div className="text-[11px] font-mono text-amber-900/80 bg-white/80 px-2.5 py-1 rounded-md border border-amber-200/80 shrink-0 self-start sm:self-auto">
-                    Epigraphic Code: {data.period_text}
-                  </div>
-                )}
-              </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>{data.site || "Archaeological Findspot"}</span>
+                </span>
 
-              {/* Site and Script Metadata */}
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <MapPin className="w-4 h-4 text-amber-700 shrink-0" />
-                  <span className="font-semibold text-slate-900 truncate">
-                    Site: {data.site || "Archaeological Findspot"}
-                  </span>
-                </div>
                 {data.script && (
-                  <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold text-[11px] shrink-0">
-                    Script: {data.script}
+                  <span className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-medium">
+                    {data.script}
                   </span>
                 )}
               </div>
 
-              {/* Stone Estampage Image */}
+              {/* Stone Estampage Image(s) */}
               {data.images && data.images.length > 0 ? (
-                <div className="space-y-2">
-                  <div className="relative aspect-16/9 w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950 shadow-md">
-                    <Image
-                      src={data.images[0].image_url}
-                      alt={`Stone inscription rubbing for ${data.site}`}
-                      fill
-                      className="object-contain p-2"
-                      unoptimized
-                    />
-                  </div>
-                  <p className="text-[11px] text-slate-500 text-center">
-                    Archival stone estampage rubbing from official archaeological records
-                  </p>
+                <div className="space-y-2.5">
+                  {data.images.map((img: { id?: number; image_url: string; image_type?: string | null }, idx: number) => (
+                    <div
+                      key={img.id ?? idx}
+                      className="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 shadow-md"
+                    >
+                      <a
+                        href={img.image_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full flex items-center justify-center p-2 hover:opacity-95 transition-opacity"
+                        title="Click to open full resolution stone inscription image"
+                      >
+                        <img
+                          src={img.image_url}
+                          alt={`Stone inscription rubbing for ${data.site || "inscription"}`}
+                          className="w-full max-h-80 object-contain"
+                        />
+                      </a>
+                      <div className="px-3 py-1.5 bg-white border-t border-slate-200 flex items-center justify-between text-[11px]">
+                        <span className="text-slate-500 capitalize">
+                          {img.image_type || "Archival stone estampage rubbing"}
+                        </span>
+                        <a
+                          href={img.image_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-amber-700 font-semibold hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Full Resolution</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div className="p-8 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">

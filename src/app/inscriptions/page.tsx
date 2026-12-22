@@ -166,13 +166,12 @@ export default async function InscriptionsPage({ searchParams }: PageProps) {
 
                   {/* Stone Inscription Image Thumbnail */}
                   {hasImages && (
-                    <div className="relative aspect-16/9 w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-950">
-                      <Image
+                    <div className="w-full h-40 rounded-lg overflow-hidden border border-slate-200 bg-slate-950 flex items-center justify-center p-1">
+                      <img
                         src={insc.images[0].image_url}
                         alt={`Stone rubbing for inscription at ${insc.site}`}
-                        fill
-                        className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
-                        unoptimized
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
                       />
                     </div>
                   )}
