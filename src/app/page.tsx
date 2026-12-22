@@ -2,12 +2,12 @@ import React from "react";
 import { Metadata } from "next";
 import { createServerClient } from "@/lib/supabase/server";
 import { getHistoricalPeriods } from "@/lib/periods-data";
-import { VerticalTimeline } from "@/components/timeline/VerticalTimeline";
+import { HorizontalTimeline } from "@/components/timeline/HorizontalTimeline";
 
 export const metadata: Metadata = {
-  title: "Itihaasa – Vertical Chronological Timeline",
+  title: "Itihaasa – Sri Lankan Historical Timeline",
   description:
-    "Explore Sri Lankan history from top to bottom: ancient kingdoms, sovereign rulers, and stone inscriptions from 543 BCE to 1815 CE.",
+    "Explore Sri Lankan history on a simple horizontal timeline: ancient kingdoms, sovereign rulers, and stone inscriptions from 543 BCE to 1815 CE.",
 };
 
 export default async function HomePage() {
@@ -53,7 +53,6 @@ export default async function HomePage() {
     `)
     .order("start_year", { ascending: true });
 
-  // Fetch inscriptions with images to display as interactive labels on the timeline
   const { data: inscriptions } = await supabase
     .from("inscriptions")
     .select(`
@@ -72,13 +71,11 @@ export default async function HomePage() {
     .limit(100);
 
   return (
-    <div className="space-y-6">
-      <VerticalTimeline
-        periods={periods}
-        entities={entities || []}
-        reigns={reigns || []}
-        inscriptions={inscriptions || []}
-      />
-    </div>
+    <HorizontalTimeline
+      periods={periods}
+      entities={entities || []}
+      reigns={reigns || []}
+      inscriptions={inscriptions || []}
+    />
   );
 }

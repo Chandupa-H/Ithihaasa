@@ -387,6 +387,37 @@ export function CenteredDetailModal() {
               )}
             </div>
           )}
+
+          {/* Political Entity / Kingdom Direct View */}
+          {type === "entity" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Historical Span
+                  </span>
+                  <div className="text-base font-serif font-bold text-slate-900">
+                    <HistoricalDate
+                      startYear={data.start_year}
+                      endYear={data.end_year}
+                      originalText={data.original_date_text}
+                    />
+                  </div>
+                </div>
+                <UncertaintyBadge precision={data.date_precision} />
+              </div>
+
+              <div className="space-y-1.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Overview
+                </h4>
+                <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-lg border border-slate-200/80">
+                  {data.description ||
+                    "Historical Sri Lankan political entity documented in primary chronicles and epigraphic records."}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
@@ -405,6 +436,14 @@ export function CenteredDetailModal() {
               className="inline-flex items-center gap-1.5 font-semibold text-amber-700 hover:text-amber-800 transition-colors"
             >
               <span>View Full Inscription Page</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          ) : type === "entity" && data.id ? (
+            <Link
+              href={`/political-entities/${data.id}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-amber-700 hover:text-amber-800 transition-colors"
+            >
+              <span>Explore Kingdom & Rulers</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           ) : (

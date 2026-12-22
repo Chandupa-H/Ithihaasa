@@ -6,12 +6,17 @@ export interface ModalItem {
 }
 
 interface UIState {
-  // Reference point on timeline
+  // Collapsible left sidebar
+  isSidebarCollapsed: boolean;
+  toggleSidebar: () => void;
+
+  // Live search query shared between sidebar and timeline
+  timelineSearch: string;
+  setTimelineSearch: (q: string) => void;
+
+  // Current hovered/focused year on the timeline
   referenceYear: number;
   setReferenceYear: (year: number) => void;
-
-  activePeriodId: number | null;
-  setActivePeriodId: (id: number | null) => void;
 
   // Centered Glass Modal popup
   selectedModalItem: ModalItem | null;
@@ -25,11 +30,15 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set) => ({
+  isSidebarCollapsed: false,
+  toggleSidebar: () =>
+    set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
+
+  timelineSearch: "",
+  setTimelineSearch: (q: string) => set({ timelineSearch: q }),
+
   referenceYear: -542,
   setReferenceYear: (year: number) => set({ referenceYear: year }),
-
-  activePeriodId: 2, // Early Anuradhapura
-  setActivePeriodId: (id: number | null) => set({ activePeriodId: id }),
 
   selectedModalItem: null,
   openModal: (type, data) => set({ selectedModalItem: { type, data } }),
