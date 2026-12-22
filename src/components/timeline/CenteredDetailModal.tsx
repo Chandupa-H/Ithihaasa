@@ -1,0 +1,424 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  X,
+  Crown,
+  Landmark,
+  Scroll,
+  ExternalLink,
+  Clock,
+  Calendar,
+  AlertTriangle,
+  MapPin,
+  ImageIcon,
+} from "lucide-react";
+import { useUIStore } from "@/hooks/useUIStore";
+import { UncertaintyBadge } from "@/components/shared/UncertaintyBadge";
+import { HistoricalDate } from "@/components/shared/HistoricalDate";
+import { formatInscriptionPeriod } from "@/lib/date-utils";
+
+export function CenteredDetailModal() {
+  const { selectedModalItem, closeModal } = useUIStore();
+  const [activeTab, setActiveTab] = useState<"overview" | "inscriptions">("overview");
+
+  useEffect(() => {
+    setActiveTab("overview");
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeModal();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedModalItem, closeModal]);
+
+  if (!selectedModalItem) return null;
+
+  const { type, data } = selectedModalItem;
+
+  const isRuler = type === "ruler";
+  const ruler = isRuler ? data.ruler || data : null;
+  const reign = isRuler ? (data.start_year !== undefined ? data : null) : null;
+  const entity = isRuler ? data.political_entity || ruler?.political_entity_context : null;
+
+  const relatedInscriptions = data.inscriptions || data.related_inscriptions || [];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
+      {/* Glass Backdrop Effect covering the rest of the application */}
+      <div
+        className="glass-backdrop fixed inset-0 transition-opacity"
+        onClick={closeModal}
+        aria-hidden="true"
+      />
+
+      {/* Centered Modal Card */}
+      <div className="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200">
+        {/* Header */}
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80 shrink-0">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="p-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200/60">
+                {isRuler ? (
+                  <Crown className="w-4 h-4" />
+                ) : type === "inscription" ? (
+                  <Scroll className="w-4 h-4" />
+                ) : (
+                  <Landmark className="w-4 h-4" />
+                )}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                {isRuler
+                  ? "Sovereign Monarch Chronicle"
+                  : type === "inscription"
+                  ? "Stone Inscription Record"
+                  : "Historical Realm"}
+              </span>
+            </div>
+
+            <h2 className="font-serif text-2xl font-bold text-slate-900">
+              {isRuler
+                ? ruler?.name
+                : type === "inscription"
+                ? `Inscription #${data.inscription_number ?? data.id}`
+                : data.name}
+            </h2>
+
+            {ruler?.alternative_names && ruler.alternative_names.length > 0 && (
+              <p className="text-xs text-slate-500 italic">
+                Alternative names: {ruler.alternative_names.join(", ")}
+              </p>
+            )}
+          </div>
+
+          <button
+            onClick={closeModal}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            aria-label="Close popup"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Tabs if Ruler has Inscriptions */}
+        {isRuler && (
+          <div className="flex items-center px-6 border-b border-slate-100 bg-white text-xs font-medium text-slate-600 gap-4 shrink-0">
+            <button
+              onClick={() => setActiveTab("overview")}
+              className={`py-2.5 border-b-2 transition-colors ${
+                activeTab === "overview"
+                  ? "border-amber-600 text-amber-800 font-semibold"
+                  : "border-transparent hover:text-slate-900"
+              }`}
+            >
+              Chronicle Overview
+            </button>
+            <button
+              onClick={() => setActiveTab("inscriptions")}
+              className={`py-2.5 border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "inscriptions"
+                  ? "border-amber-600 text-amber-800 font-semibold"
+                  : "border-transparent hover:text-slate-900"
+              }`}
+            >
+              <Scroll className="w-3.5 h-3.5" />
+              <span>Stone Inscriptions & Rubbings</span>
+              {relatedInscriptions.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px]">
+                  {relatedInscriptions.length}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
+
+        {/* Body Content */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+          {isRuler && activeTab === "overview" && (
+            <>
+              {/* Reign & Kingdom Info */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Reign Duration
+                  </span>
+                  <div className="text-base font-serif font-bold text-slate-900">
+                    <HistoricalDate
+                      startYear={reign?.start_year ?? ruler?.birth_year}
+                      endYear={reign?.end_year ?? ruler?.death_year}
+                      originalText={reign?.original_date_text ?? ruler?.original_date_text}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <UncertaintyBadge precision={reign?.date_precision ?? ruler?.date_precision} />
+                </div>
+              </div>
+
+              {/* Capital & Entity */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {entity && (
+                  <div className="p-3 rounded-lg border border-slate-200 bg-white">
+                    <span className="text-slate-500 font-medium block mb-0.5">Sovereign Realm:</span>
+                    <span className="font-semibold text-slate-800">
+                      {typeof entity === "string" ? entity : entity.name}
+                    </span>
+                  </div>
+                )}
+                {ruler?.capital && (
+                  <div className="p-3 rounded-lg border border-slate-200 bg-white">
+                    <span className="text-slate-500 font-medium block mb-0.5">Royal Capital:</span>
+                    <span className="font-semibold text-slate-800">{ruler.capital}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Historical Description */}
+              {ruler?.description && (
+                <div className="space-y-1.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Chronicle Account
+                  </h4>
+                  <p className="text-xs text-slate-700 leading-relaxed text-justify bg-slate-50 p-3.5 rounded-lg border border-slate-200/80">
+                    {ruler.description}
+                  </p>
+                </div>
+              )}
+
+              {/* Epigraphic Attestation */}
+              {ruler?.epigraphic_attestation && (
+                <div className="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200/60 space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                    <Scroll className="w-3.5 h-3.5 text-amber-700" />
+                    <span>Epigraphic Attestation: {ruler.epigraphic_attestation.replace(/_/g, " ")}</span>
+                  </div>
+                  {ruler.epigraphic_note && (
+                    <p className="text-xs text-slate-600 italic">
+                      {ruler.epigraphic_note}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Uncertainty Notes */}
+              {ruler?.uncertainty_notes && (
+                <div className="p-3.5 rounded-lg bg-rose-50/50 border border-rose-200/60 space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-800">
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                    <span>Chronological Debates & Discrepancies</span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed text-justify">
+                    {ruler.uncertainty_notes}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Inscriptions / Stone Rubbing Tab for Ruler */}
+          {isRuler && activeTab === "inscriptions" && (
+            <div className="space-y-4">
+              <p className="text-xs text-slate-600">
+                Ancient cave donative texts and rock edicts contemporary with or citing{" "}
+                <span className="font-semibold text-slate-900">{ruler?.name}</span>.
+              </p>
+
+              {relatedInscriptions.length === 0 ? (
+                <div className="p-6 rounded-xl border border-dashed border-slate-200 text-center space-y-2">
+                  <ImageIcon className="w-8 h-8 text-slate-400 mx-auto" />
+                  <p className="text-xs text-slate-600">
+                    Explore all 1,534 rock inscriptions in the full epigraphic archive.
+                  </p>
+                  <Link
+                    href={`/inscriptions?q=${encodeURIComponent(ruler?.name || "")}`}
+                    className="inline-flex items-center gap-1 text-xs text-amber-700 font-semibold hover:underline"
+                  >
+                    <span>Search Epigraphic Database for {ruler?.name}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {relatedInscriptions.map((insc: any) => (
+                    <div
+                      key={insc.id}
+                      className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif text-sm font-bold text-slate-900">
+                          Inscription #{insc.inscription_number ?? insc.id} ({insc.site})
+                        </span>
+                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                          {insc.script || "Early Brahmi"}
+                        </span>
+                      </div>
+
+                      {/* Time / Chronology indicator */}
+                      <div className="flex items-center gap-1.5 text-xs text-amber-900 font-semibold bg-amber-50 px-2.5 py-1 rounded border border-amber-200/80">
+                        <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                        <span>Date: {formatInscriptionPeriod(insc.period_text, insc.script)}</span>
+                      </div>
+
+                      {/* Stone Image / Estampage */}
+                      {insc.images && insc.images.length > 0 && (
+                        <div className="relative aspect-16/9 w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
+                          <Image
+                            src={insc.images[0].image_url}
+                            alt={`Stone inscription rubbing for ${insc.site}`}
+                            fill
+                            className="object-contain p-2"
+                            unoptimized
+                          />
+                        </div>
+                      )}
+
+                      {insc.transliteration && (
+                        <div className="font-mono text-xs text-slate-800 bg-white p-2.5 rounded border border-slate-200">
+                          {insc.transliteration}
+                        </div>
+                      )}
+
+                      {insc.translation && (
+                        <p className="text-xs text-slate-700 italic">
+                          &ldquo;{insc.translation}&rdquo;
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Inscription Direct View (When clicked on the timeline or directly) */}
+          {type === "inscription" && (
+            <div className="space-y-4">
+              {/* Prominent Time / Chronological Period Card */}
+              <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-amber-200/80 text-amber-900">
+                    <Clock className="w-4 h-4 text-amber-800" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
+                      Chronological Time & Period
+                    </span>
+                    <span className="text-sm font-serif font-bold text-slate-900">
+                      {formatInscriptionPeriod(data.period_text, data.script)}
+                    </span>
+                  </div>
+                </div>
+
+                {data.period_text && (
+                  <div className="text-[11px] font-mono text-amber-900/80 bg-white/80 px-2.5 py-1 rounded-md border border-amber-200/80 shrink-0 self-start sm:self-auto">
+                    Epigraphic Code: {data.period_text}
+                  </div>
+                )}
+              </div>
+
+              {/* Site and Script Metadata */}
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <MapPin className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span className="font-semibold text-slate-900 truncate">
+                    Site: {data.site || "Archaeological Findspot"}
+                  </span>
+                </div>
+                {data.script && (
+                  <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold text-[11px] shrink-0">
+                    Script: {data.script}
+                  </span>
+                )}
+              </div>
+
+              {/* Stone Estampage Image */}
+              {data.images && data.images.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="relative aspect-16/9 w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950 shadow-md">
+                    <Image
+                      src={data.images[0].image_url}
+                      alt={`Stone inscription rubbing for ${data.site}`}
+                      fill
+                      className="object-contain p-2"
+                      unoptimized
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 text-center">
+                    Archival stone estampage rubbing from official archaeological records
+                  </p>
+                </div>
+              ) : (
+                <div className="p-8 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+                  No photographic estampage scan cataloged for this record.
+                </div>
+              )}
+
+              {/* Roman Transliteration */}
+              {data.transliteration && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Roman Transliteration
+                  </span>
+                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs md:text-sm text-slate-900 select-all whitespace-pre-wrap leading-relaxed">
+                    {data.transliteration}
+                  </div>
+                </div>
+              )}
+
+              {/* English Translation */}
+              {data.translation && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Epigraphical Translation
+                  </span>
+                  <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200/60 text-xs md:text-sm text-slate-800 italic leading-relaxed">
+                    &ldquo;{data.translation}&rdquo;
+                  </div>
+                </div>
+              )}
+
+              {data.publication && (
+                <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+                  Publication: {data.publication}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between shrink-0 text-xs">
+          {isRuler && ruler?.id ? (
+            <Link
+              href={`/rulers/${ruler.id}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-amber-700 hover:text-amber-800 transition-colors"
+            >
+              <span>Open Complete Ruler Dossier</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          ) : type === "inscription" && data.url_id ? (
+            <Link
+              href={`/inscriptions/${data.url_id}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-amber-700 hover:text-amber-800 transition-colors"
+            >
+              <span>View Full Inscription Page</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          ) : (
+            <span className="text-slate-400">Itihaasa Epigraphic Archive</span>
+          )}
+
+          <button
+            onClick={closeModal}
+            className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
