@@ -156,13 +156,11 @@ export default async function InscriptionDetailPage({ params }: PageProps) {
                 key={img.id}
                 className="group rounded-xl border border-slate-200 bg-slate-950 overflow-hidden shadow-sm"
               >
-                <div className="relative aspect-16/9 w-full bg-slate-950">
-                  <Image
+                <div className="w-full h-64 bg-slate-950 flex items-center justify-center p-2">
+                  <img
                     src={img.image_url}
                     alt={`Stone inscription rubbing for ${safeInsc.site}`}
-                    fill
-                    className="object-contain p-2"
-                    unoptimized
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs">
